@@ -71,7 +71,7 @@ export const projects: Project[] = [
     stack: ['Next.js', 'TypeScript', 'Node.js', 'PostgreSQL', 'Tailwind CSS', 'Vercel'],
     accent: '#a98cea',
     live: 'https://skillbridgev1.vercel.app',
-    source: 'https://github.com/RealSaake/SkillBridge',
+    source: 'https://github.com/saakedev/SkillBridge',
   },
   {
     slug: 'lovequest',
@@ -108,7 +108,7 @@ export const projects: Project[] = [
     role: 'Concept · Product design · Full-stack development',
     stack: ['React', 'TypeScript', 'Framer Motion', 'Firebase Realtime', 'Vite', 'Tailwind CSS'],
     accent: '#ff6f91',
-    source: 'https://github.com/RealSaake/LoveQuest',
+    source: 'https://github.com/saakedev/LoveQuest',
   },
   {
     slug: 'jarvis-infrastructure',
@@ -250,7 +250,7 @@ export const projects: Project[] = [
     stack: ['Next.js', 'TypeScript', 'Web Audio API', 'HTML5 Canvas', 'Tailwind CSS'],
     accent: '#b8e928',
     live: 'https://waveline.vercel.app',
-    source: 'https://github.com/RealSaake/waveline',
+    source: 'https://github.com/saakedev/waveline',
   },
 ]
 
@@ -274,7 +274,7 @@ export const site = {
   location: 'Ludhiana, India',
   availability: 'Taking on websites, automation, and AI systems projects',
   url: 'https://saake.dev',
-  github: 'https://github.com/RealSaake',
+  github: 'https://github.com/saakedev',
   email: 'contact@saake.dev',
 }
 
