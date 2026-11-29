@@ -1,78 +1,53 @@
 # saake.dev
 
-Source for [saake.dev](https://saake.dev).
+This is the August 2026 version of saake.dev. The live site has since been rebuilt and is not in this repo.
 
-The site links here as evidence, so this file describes what is actually in the
-repository rather than advertising it.
+The current site uses zero-dependency static HTML and Node.js. This repository
+contains the earlier Next.js portfolio.
+
+## What it does
+
+- Serves a home page, an about page, a work index, and individual case studies
+  at `/work/[slug]`. The case-study routes are generated from `content/index.ts`.
+- Loads a Three.js scene on the home page and includes interactive demos on
+  individual project pages.
+- Offers an email link and a copy-address button on the contact page.
+- Redirects the old `/projects` URLs to `/work` and generates a sitemap and
+  Open Graph images for sharing.
 
 ## Why it was rebuilt
 
-The previous version published claims that were not true — invented statistics,
-a role at a company that does not exist, a placeholder phone number beginning
-+1 (555), and a promised response time on an address that rejected mail. The
-rebuild deleted those rather than correcting them, and the audit is written up
-as the first case study on the site.
+The August rewrite removed invented statistics and placeholder contact details
+from the preceding portfolio. The build verifier checks the generated HTML for
+specific claims that appeared in that version, including a fake phone number
+and invented activity counts.
 
 ## Stack
 
-Next.js App Router, TypeScript, Tailwind with the theme **overridden** rather
-than extended, and four self-hosted font files. Three runtime dependencies:
-`next`, `react`, `react-dom`.
+Next.js 16 App Router, React 19, TypeScript, and Tailwind CSS. The home-page
+scene uses Three.js through React Three Fiber. Fonts are served locally.
 
-Two client components exist — a theme toggle and a single IntersectionObserver
-for entrance animations. Everything else is server-rendered. Every page's
-content is present in the HTML with JavaScript disabled.
+## Run it locally
 
-## Layout
+Use Node.js 20.9 or later and npm. The portfolio needs no environment variables.
 
-```
-app/          routes; each declares its own canonical
-components/   primitives, shell, the two client components
-content/      case studies as typed data — the only place copy lives
-scripts/      build-output verification
-```
-
-## Verification
-
-```bash
-npm run check
-```
-
-Builds, then runs `scripts/verify.mjs` against `.next/server/app` — the built
-HTML, not the source. It checks:
-
-- **Fabrications.** Greps for the specific false claims the old build carried.
-  The flagship case study *quotes* those claims while describing the audit, so
-  the narrative is excised before the grep runs. A check whose result moves
-  independently of the property under test is not a diagnostic.
-- **AI tells.** Nine patterns the design system bans, matched against class
-  attributes rather than prose.
-- **Canonicals.** Present, unique, self-referential, no trailing slash.
-- **No-JS.** Every route server-renders real content and an `<h1>`.
-- **Accessibility.** `lang`, skip link, alt text, no click handlers on divs.
-- **Contrast.** Recomputed from `app/globals.css` rather than trusted from a
-  table. Floor is 4.5:1; the tightest pair is 4.51:1.
-- **Weight.** Gzip of the scripts each page actually references.
-
-```bash
-npm run contrast
-```
-
-Prints every foreground/background ratio in both themes.
-
-## Known limitations
-
-The ~185 kB gzip first load is the React and App Router client runtime. This
-site's own client code is under 2 kB. Reducing it further means dropping the
-App Router, which has not been done.
-
-## Local development
-
-```bash
+```sh
 npm install
 npm run dev
 ```
 
-## License
+Open `http://localhost:3000`. Use `npm install` because the committed lockfile
+is missing Three.js and React Three Fiber, both required by the home page.
 
-MIT for the code. The written content and case studies are not.
+Run `npm run contrast` to check colors in both themes. Run `npm run check` to
+build the site and inspect the generated pages for canonical URLs, headings,
+accessibility markup, and first-load JavaScript size.
+
+## Status
+
+Last worked on in August 2026. The routes, demos, and verification scripts
+describe that snapshot. A fresh install and production
+build have not been verified. [Current site](https://saake.dev).
+
+The original license notice designates the code as MIT and excludes the
+written content and case studies.
