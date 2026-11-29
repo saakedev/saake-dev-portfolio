@@ -1,9 +1,6 @@
-# saake.dev
+# saake.dev · August 2026
 
-This is the August 2026 version of saake.dev. The live site has since been rebuilt and is not in this repo.
-
-The current site uses zero-dependency static HTML and Node.js. This repository
-contains the earlier Next.js portfolio.
+This is the earlier Next.js portfolio. Its home page loads a Three.js scene. The work pages come from the [case-study index](content/index.ts). The [current site](https://saake.dev) is a separate build.
 
 ## What it does
 
