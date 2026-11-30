@@ -66,7 +66,7 @@ export const CapabilitiesTicker = memo(function CapabilitiesTicker() {
         <div className="flex items-center justify-center gap-6 sm:gap-8 lg:gap-12 flex-nowrap overflow-x-auto no-scrollbar py-1">
           {BADGES.map((item, idx) => (
             <Fragment key={item.id}>
-              <div className="group inline-flex items-center shrink-0 opacity-60 hover:opacity-100 transition-opacity cursor-default gap-3">
+              <div className="group inline-flex items-center shrink-0 cursor-default gap-3">
                 <div className="flex items-center justify-center shrink-0">
                   <Image
                     src={item.imageSrc}
@@ -79,7 +79,7 @@ export const CapabilitiesTicker = memo(function CapabilitiesTicker() {
                       width: 'auto',
                       objectFit: 'contain',
                     }}
-                    className="transition-transform group-hover:scale-105"
+                    className="opacity-60 transition-[opacity,transform] duration-[var(--dur-act)] group-hover:opacity-100 group-hover:scale-105"
                   />
                 </div>
                 <span className="font-mono text-sm uppercase tracking-wider text-muted group-hover:text-ink transition-colors font-medium whitespace-nowrap">

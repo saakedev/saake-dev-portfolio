@@ -12,9 +12,11 @@
  *   node scripts/verify.mjs
  */
 
+import { spawnSync } from 'node:child_process'
 import { readFileSync, readdirSync, existsSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
 import { join, sep } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 const ROOT = '.next/server/app'
 
@@ -262,64 +264,9 @@ for (const p of pages) {
 }
 if (failures === ogBefore) pass('every declared card exists, is a PNG, and is 1200×630')
 
-/* ── 7. Contrast floor — recompute, do not trust the table ───────
- *
- * Dark is the default and lives in `:root`; light is the override
- * block. That is the inverse of the first build, and the reason
- * this reads the blocks by name rather than by position: a check
- * pointed at the wrong block reports a ratio for a colour pair
- * that never renders together, which is worse than no check.
- *
- * Both blocks are asserted to exist. If a rename ever makes one
- * unfindable, that is a failure rather than a silent skip. */
-
-console.log('\nContrast')
-const css = readFileSync('app/globals.css', 'utf8')
-const hex = (h) => {
-  const n = h.replace('#', '')
-  const f = n.length === 3 ? n.split('').map((c) => c + c).join('') : n
-  return [0, 2, 4].map((i) => parseInt(f.slice(i, i + 2), 16))
-}
-const lum = (h) => {
-  const [r, g, b] = hex(h).map((v) => {
-    const s = v / 255
-    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4
-  })
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b
-}
-const ratio = (a, b) => {
-  const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m)
-  return (x + 0.05) / (y + 0.05)
-}
-
-const BLOCK = {
-  dark: (css.match(/:root\s*\{([\s\S]*?)\n\s*\}/) || [, ''])[1],
-  light: (css.match(/\[data-theme='light'\]\s*\{([\s\S]*?)\n\s*\}/) || [, ''])[1],
-}
-for (const [mode, body] of Object.entries(BLOCK)) {
-  if (!body.trim()) fail(`contrast: could not find the ${mode} token block in globals.css`)
-}
-
-const tok = (name, mode) =>
-  (BLOCK[mode].match(new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{3,6})`)) || [])[1]
-
-let tightest = { r: Infinity }
-for (const mode of ['dark', 'light']) {
-  const paper = tok('paper', mode)
-  const surface = tok('surface', mode)
-  if (!paper || !surface) { fail(`${mode}: could not read paper/surface from globals.css`); continue }
-  for (const fg of ['ink', 'ink-2', 'muted', 'muted-2']) {
-    for (const [bgName, bg] of [['paper', paper], ['surface', surface]]) {
-      const c = tok(fg, mode)
-      if (!c) { fail(`${mode}: --${fg} not found`); continue }
-      const r = ratio(c, bg)
-      if (r < tightest.r) tightest = { r, mode, fg, bg: bgName }
-      if (r < 4.5) fail(`${mode}: --${fg} on --${bgName} is ${r.toFixed(2)}:1 (floor 4.5)`)
-    }
-  }
-}
-if (tightest.r === Infinity) fail('contrast check read no tokens — the regex is stale, not the CSS')
-else console.log(`  · tightest pair: --${tightest.fg} on --${tightest.bg} (${tightest.mode}) = ${tightest.r.toFixed(2)}:1`)
+/* Both verification commands use the same palette gate. */
+const contrast = spawnSync(process.execPath, [fileURLToPath(new URL('./contrast.mjs', import.meta.url))], { stdio: 'inherit' })
+if (contrast.status !== 0) fail('contrast gate failed')
 
 /* ── 8. Bundle budget ──────────────────────────────────────────── */
 
