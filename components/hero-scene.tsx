@@ -7,13 +7,15 @@ import type { Group, Mesh } from 'three'
 function Sculpture({ reducedMotion, isMobile }: { reducedMotion: boolean; isMobile: boolean }) {
   const group = useRef<Group>(null)
   const core = useRef<Mesh>(null)
+  const elapsed = useRef(0)
 
-  useFrame((state, delta) => {
-    if (reducedMotion) return
+  useFrame((_, delta) => {
     if (!group.current || !core.current) return
-    group.current.rotation.y += delta * 0.12
-    group.current.rotation.x = Math.sin(state.clock.elapsedTime * 0.25) * 0.08
-    core.current.rotation.z -= delta * 0.14
+    const step = delta * (reducedMotion ? 0.5 : 1)
+    elapsed.current += step
+    group.current.rotation.y += step * 0.12
+    group.current.rotation.x = Math.sin(elapsed.current * 0.25) * 0.08
+    core.current.rotation.z -= step * 0.14
   })
 
   // Desktop: offset right [2.1, 0.12, 0] to align vertically with headline; Mobile: centered backdrop

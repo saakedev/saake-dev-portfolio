@@ -16,6 +16,7 @@ const PRESETS: PresetType[] = [
 export function WavelineVisualizer() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const frameRef = useRef<number>(0)
+  const elapsed = useRef(0)
   const audioCtxRef = useRef<AudioContext | null>(null)
   const oscRef = useRef<OscillatorNode | null>(null)
   const gainRef = useRef<GainNode | null>(null)
@@ -30,9 +31,12 @@ export function WavelineVisualizer() {
     if (!canvas) return
     const ctx = canvas.getContext('2d')
     if (!ctx) return
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    let previousTime = performance.now()
 
-    const draw = (time = 0) => {
+    const draw = (time: number) => {
+      elapsed.current += Math.max(0, time - previousTime) * (motion.matches ? 0.5 : 1)
+      previousTime = time
       const ratio = Math.min(devicePixelRatio, 2)
       const width = canvas.clientWidth
       const height = canvas.clientHeight
@@ -61,7 +65,7 @@ export function WavelineVisualizer() {
         ctx.stroke()
       }
 
-      const t = reduced ? 0 : time * 0.001
+      const t = elapsed.current * 0.001
       const energyMultiplier = playing ? 1.0 : 0.35
 
       if (mode === 'wave') {
@@ -100,7 +104,7 @@ export function WavelineVisualizer() {
       frameRef.current = requestAnimationFrame(draw)
     }
 
-    draw()
+    draw(previousTime)
     return () => cancelAnimationFrame(frameRef.current)
   }, [playing, mode, waveform])
 

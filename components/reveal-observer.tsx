@@ -59,12 +59,6 @@ export function RevealObserver() {
       return
     }
 
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (reduced) {
-      showAll()
-      return
-    }
-
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
